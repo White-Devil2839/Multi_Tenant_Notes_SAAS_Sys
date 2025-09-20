@@ -1,0 +1,64 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+
+model Tenant {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  plan      Plan     @default(FREE)
+  users     User[]
+  notes     Note[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String?
+  role      Role     @default(MEMBER)
+
+  // tenant relation
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId  String
+
+  // add the reverse side of Note.author
+  notes     Note[]   @relation("UserNotes")
+
+  createdAt DateTime @default(now())
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+
+  // tenant relation
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  tenantId  String
+
+  // author relation (use same relation name as above)
+  author    User?    @relation("UserNotes", fields: [authorId], references: [id])
+  authorId  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum Role {
+  ADMIN
+  MEMBER
+}
+
+enum Plan {
+  FREE
+  PRO
+}

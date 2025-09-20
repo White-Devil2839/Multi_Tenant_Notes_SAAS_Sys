@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/notes/:path*", "destination": "/api/notes/:path*" },
+    { "source": "/notes", "destination": "/api/notes" },
+    { "source": "/auth/:path*", "destination": "/api/auth/:path*" },
+    { "source": "/tenants/:path*", "destination": "/api/tenants/:path*" },
+    { "source": "/health", "destination": "/api/health" }
+  ]
+}
